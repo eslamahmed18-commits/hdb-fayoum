@@ -1,0 +1,19 @@
+{
+  "name": "متابعة المستهدفات — بنك التعمير والإسكان فرع الفيوم",
+  "short_name": "HDB Targets",
+  "description": "متابعة مستهدفات بنك التعمير والإسكان — فرع الفيوم",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#6D9228",
+  "theme_color": "#6D9228",
+  "icons": [
+    {
+      "src": "/hdb-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

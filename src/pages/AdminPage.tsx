@@ -136,10 +136,12 @@ export default function AdminPage() {
       <div className="admin-header">
         <div className="flex items-center justify-between mb-4">
           <BackButton to="/" label="خروج" onClick={handleLogout} dark />
-          <img src={LOGO_URL} alt="" className="h-8 w-auto object-contain" />
+          <span className="inline-flex items-center bg-white rounded-lg px-2 py-1 shadow-sm">
+            <img src={LOGO_URL} alt="بنك التعمير والإسكان" className="h-8 w-auto object-contain" />
+          </span>
         </div>
         <h1 className="text-xl font-bold text-white">لوحة الإدارة التنفيذية</h1>
-        <p className="text-hdb-green text-sm font-bold">بنك التعمير والإسكان — فرع الفيوم</p>
+        <p className="text-hdb-green text-sm font-bold">بنك التعمير ��الإسكان — فرع الفيوم</p>
 
         <div className="grid grid-cols-3 gap-2 mt-4">
           <div className="admin-kpi">
@@ -173,8 +175,8 @@ export default function AdminPage() {
           {tabsWithBadges.map(t => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={clsx('admin-tab', tab === t.key && 'admin-tab-active')}>
-              <t.icon className="w-4 h-4 shrink-0" />
-              <span className="truncate">{t.label}</span>
+              <t.icon className="w-5 h-5 shrink-0" />
+              <span>{t.label}</span>
               {!!t.badge && t.badge > 0 && (
                 <span className="admin-tab-badge">{t.badge}</span>
               )}

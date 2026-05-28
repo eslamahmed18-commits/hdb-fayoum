@@ -3,44 +3,36 @@ import { LOGO_URL } from '../lib/branding'
 
 interface PageLogoProps {
   variant?: 'bar' | 'inline' | 'tab'
+  /** kept for backwards-compat; the logo is always shown on a white pill */
   dark?: boolean
   className?: string
 }
 
-export default function PageLogo({ variant = 'bar', dark = false, className }: PageLogoProps) {
+export default function PageLogo({ variant = 'bar', className }: PageLogoProps) {
   const h = variant === 'tab' ? 'h-7' : variant === 'inline' ? 'h-9' : 'h-11'
 
   if (variant === 'tab') {
     return (
-      <div className={clsx('flex items-center justify-center gap-1.5 mb-2', className)}>
-        <img
-          src={LOGO_URL}
-          alt="HDB"
-          className={clsx(h, 'w-auto object-contain page-logo-img', !dark && 'page-logo-on-green')}
-        />
+      <div className={clsx('flex items-center justify-center mb-2', className)}>
+        <span className="inline-flex items-center bg-white rounded-xl px-3 py-1.5 shadow-sm border border-white/60">
+          <img src={LOGO_URL} alt="بنك التعمير والإسكان" className={clsx(h, 'w-auto object-contain')} />
+        </span>
       </div>
     )
   }
 
   return (
-    <div className={clsx(
-      'flex items-center justify-center gap-2',
-      variant === 'bar' && 'page-logo-bar py-2.5 mb-3',
-      className
-    )}>
-      <img
-        src={LOGO_URL}
-        alt="بنك التعمير والإسكان"
-        className={clsx(
-          h, 'w-auto object-contain page-logo-img',
-          dark ? 'brightness-0 invert' : 'page-logo-on-green'
-        )}
-      />
-      {variant === 'bar' && (
-        <span className={clsx('text-xs font-bold', dark ? 'text-white/90' : 'text-white')}>
-          بنك التعمير والإسكان — الفيوم
-        </span>
-      )}
+    <div className={clsx('flex items-center justify-center', className)}>
+      <span className={clsx(
+        'inline-flex items-center gap-2 bg-white rounded-xl shadow-sm border border-white/60',
+        variant === 'bar' ? 'px-4 py-2 mb-3' : 'px-3 py-1.5'
+      )}>
+        <img
+          src={LOGO_URL}
+          alt="بنك التعمير والإسكان"
+          className={clsx(h, 'w-auto object-contain')}
+        />
+      </span>
     </div>
   )
 }
