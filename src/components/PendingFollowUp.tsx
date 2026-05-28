@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { AlertTriangle, Clock, Ban } from 'lucide-react'
+import { AlertTriangle, Ban } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import {
-  isQuestionDue, questionLabel, stageLabelAr, remainingDays, UPLOAD_DEADLINE_DAYS
+  questionLabel, stageLabelAr, remainingDays, UPLOAD_DEADLINE_DAYS
 } from '../lib/pipeline'
 import type { PipelineItem } from '../types'
 
@@ -20,8 +20,12 @@ export default function PendingFollowUp({ employeeId }: { employeeId?: string })
 
   if (!items.length) return null
 
-  const dueItems = items.filter(p => isQuestionDue(p))
-  const waitingItems = items.filter(p => !isQuestionDue(p))
+  // المتأخر والموقّع أولاً ثم المحمّل، والأقدم في الأعلى
+  const sorted = [...items].sort((a, b) => {
+    if (a.status === 'late' && b.status !== 'late') return -1
+    if (b.status === 'late' && a.status !== 'late') return 1
+    return a.signedDate.localeCompare(b.signedDate)
+  })
 
   const handleSubmitReason = () => {
     if (!active || !mode) return
@@ -34,13 +38,13 @@ export default function PendingFollowUp({ employeeId }: { employeeId?: string })
 
   return (
     <div className="space-y-3 mb-4">
-      <h3 className="hdb-section-title">📌 متابعة القروض والكروت الموقّعة</h3>
+      <h3 className="hdb-section-title">📌 متابعة وتحديث حالة القروض والكروت</h3>
       <p className="text-xs font-bold text-white/80 bg-black/10 rounded-lg px-3 py-2">
-        ⏱️ مهلة التحميل: {UPLOAD_DEADLINE_DAYS} أيام عمل — لا تدخل في التارجت إلا بعد الصرف/الإصدار
+        ⏱️ مهلة التحميل: {UPLOAD_DEADLINE_DAYS} أيام عمل — حدّث الحالة في أي وقت (لا تدخل التارجت إلا بعد الصرف/الإصدار)
       </p>
 
-      {dueItems.map(item => (
-        <QuestionCard
+      {sorted.map(item => (
+        <StatusCard
           key={item.id}
           item={item}
           showEmpName={!employeeId}
@@ -48,15 +52,6 @@ export default function PendingFollowUp({ employeeId }: { employeeId?: string })
           onYes={() => resolvePipelineItem(item.id, 'yes')}
           onNo={() => { setActive(item.id); setMode('no'); setReason('') }}
           onCancel={() => { setActive(item.id); setMode('cancel'); setReason('') }}
-        />
-      ))}
-
-      {waitingItems.map(item => (
-        <WaitingCard
-          key={item.id}
-          item={item}
-          showEmpName={!employeeId}
-          empName={state.employees.find(e => e.id === item.employeeId)?.name}
         />
       ))}
 
@@ -87,7 +82,7 @@ export default function PendingFollowUp({ employeeId }: { employeeId?: string })
   )
 }
 
-function QuestionCard({ item, empName, showEmpName, onYes, onNo, onCancel }: {
+function StatusCard({ item, empName, showEmpName, onYes, onNo, onCancel }: {
   item: PipelineItem
   empName?: string
   showEmpName?: boolean
@@ -95,27 +90,49 @@ function QuestionCard({ item, empName, showEmpName, onYes, onNo, onCancel }: {
   onNo: () => void
   onCancel: () => void
 }) {
+  const isLate = item.status === 'late'
+  const daysLeft = item.stage === 'signed' ? remainingDays(item.deadlineDate) : null
+  const nextLabel = item.stage === 'signed'
+    ? (item.product === 'loan' ? '📤 تم التحميل' : '📤 تم التحميل')
+    : (item.product === 'loan' ? '💰 تم الصرف' : '💳 تم الإصدار')
+
   return (
-    <div className={`hdb-card p-4 border-2 ${item.status === 'late' ? 'border-red-400 bg-red-50' : 'border-amber-300 bg-amber-50'}`}>
-      {item.status === 'late' && (
-        <div className="flex items-center gap-2 text-red-700 font-bold text-sm mb-2">
-          <AlertTriangle className="w-4 h-4" />
-          ⚠️ متأخر — تجاوز مهلة {UPLOAD_DEADLINE_DAYS} أيام عمل!
-        </div>
-      )}
+    <div className={`hdb-card p-4 border-2 ${
+      isLate ? 'border-red-400 bg-red-50'
+      : item.stage === 'uploaded' ? 'border-blue-300 bg-blue-50'
+      : 'border-amber-300 bg-amber-50'
+    }`}>
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <span className="text-sm font-bold text-hdb-gray">
+          {item.product === 'loan' ? '🏦 قرض' : '💳 كارت'} — {stageLabelAr(item)}
+        </span>
+        {isLate && (
+          <span className="flex items-center gap-1 text-xs bg-red-200 text-red-800 px-2 py-0.5 rounded-full font-bold">
+            <AlertTriangle className="w-3 h-3" /> متأخر
+          </span>
+        )}
+        {daysLeft !== null && !isLate && (
+          <span className="text-xs bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full font-bold mr-auto">
+            مهلة: {daysLeft} {daysLeft === 1 ? 'يوم' : 'أيام'}
+          </span>
+        )}
+      </div>
+
       {showEmpName && empName && <p className="text-xs font-bold text-gray-500 mb-1">{empName}</p>}
-      <p className="text-base font-bold text-hdb-gray mb-1">{questionLabel(item)}</p>
-      <p className="text-sm font-bold text-gray-600 mb-3">
-        🗓️ تاريخ التوقيع: {item.signedDate} | {stageLabelAr(item)}
+      <p className="text-sm font-bold text-hdb-gray mb-1">{questionLabel(item)}</p>
+      <p className="text-xs font-bold text-gray-600 mb-3">
+        🗓️ تاريخ التوقيع: {item.signedDate}
+        {item.value ? ` | ${item.value.toLocaleString('ar-EG')} ج.م` : ''}
       </p>
       {item.reason && (
         <p className="text-xs bg-white/70 rounded-lg p-2 border border-amber-200 mb-3">
           💬 آخر تعليق: {item.reason}
         </p>
       )}
+
       <div className="flex gap-2 flex-wrap">
-        <button className="flex-1 min-w-[80px] hdb-btn-primary py-2" onClick={onYes}>✅ نعم</button>
-        <button className="flex-1 min-w-[80px] hdb-btn-outline py-2" onClick={onNo}>❌ لا</button>
+        <button className="flex-1 min-w-[90px] hdb-btn-primary py-2" onClick={onYes}>✅ {nextLabel}</button>
+        <button className="flex-1 min-w-[80px] hdb-btn-outline py-2" onClick={onNo}>❌ لسه</button>
         {item.stage === 'signed' && (
           <button
             className="flex-1 min-w-[80px] py-2 rounded-xl border-2 border-red-300 bg-red-50 text-red-700 font-bold text-sm"
@@ -125,34 +142,6 @@ function QuestionCard({ item, empName, showEmpName, onYes, onNo, onCancel }: {
           </button>
         )}
       </div>
-    </div>
-  )
-}
-
-function WaitingCard({ item, empName, showEmpName }: { item: PipelineItem; empName?: string; showEmpName?: boolean }) {
-  const daysLeft = item.stage === 'signed' ? remainingDays(item.deadlineDate) : null
-  return (
-    <div className="hdb-card p-4 border-2 border-blue-200 bg-blue-50">
-      <div className="flex items-center gap-2 text-blue-800 font-bold text-sm mb-2">
-        <Clock className="w-4 h-4" />
-        {item.stage === 'signed'
-          ? (item.product === 'loan' ? '🏦 قرض موقّع' : '💳 كارت موقّع')
-          : (item.product === 'loan' ? '📤 قرض محمّل' : '📤 كارت محمّل')}
-        {daysLeft !== null && (
-          <span className="text-xs bg-blue-200 px-2 py-0.5 rounded-full mr-auto">
-            مهلة التحميل: {daysLeft} {daysLeft === 1 ? 'يوم' : 'أيام'}
-          </span>
-        )}
-      </div>
-      {showEmpName && empName && <p className="text-xs font-bold text-gray-500">{empName}</p>}
-      <p className="text-sm font-bold text-hdb-gray">
-        {item.product === 'loan'
-          ? `مبلغ ${(item.value ?? 0).toLocaleString('ar-EG')} ج.م — ${stageLabelAr(item)}`
-          : stageLabelAr(item)}
-      </p>
-      <p className="text-xs text-gray-600 mt-1">
-        🗓️ {item.signedDate} — {item.stage === 'signed' ? 'سؤال التحميل يظهر غداً (يوم عمل)' : 'سؤال الصرف/الإصدار يظهر غداً'}
-      </p>
     </div>
   )
 }

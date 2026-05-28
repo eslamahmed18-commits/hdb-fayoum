@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import clsx from 'clsx'
-import { PenLine, History, Trophy, Phone, MapPin, Target, TrendingUp, BarChart3, Lightbulb, ClipboardList } from 'lucide-react'
+import { PenLine, History, Trophy, Phone, MapPin, Target, TrendingUp, BarChart3, Lightbulb, ClipboardList, Users } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import EmployeeAvatar, { ScoreRing } from '../components/EmployeeAvatar'
 import PerformanceCharts from '../components/PerformanceCharts'
@@ -11,7 +11,7 @@ import BackButton from '../components/BackButton'
 import PageLogo from '../components/PageLogo'
 import EmployeeEntriesLog from '../components/EmployeeEntriesLog'
 import InstallAppBanner from '../components/InstallAppBanner'
-import { calcEmployeePerformance } from '../lib/calculations'
+import { calcEmployeePerformance, todayISO } from '../lib/calculations'
 import { getTipsForEmployee, getEncouragement, getStrengths, getWeaknesses } from '../lib/tips'
 import type { Period, ProductKey } from '../types'
 import { fmtPct, PRODUCT_LABELS, PRODUCT_WEIGHTS } from '../types'
@@ -65,6 +65,10 @@ export default function EmployeeDashboardPage() {
   const strengths = getStrengths(perf)
   const weaknesses = getWeaknesses(perf)
   const empAchievements = state.achievements.filter(a => a.employeeId === employee.id)
+  const today = todayISO()
+  const servedToday = state.entries
+    .filter(e => e.employeeId === employee.id && e.date === today)
+    .reduce((s, e) => s + (e.customersServed ?? 0), 0)
 
   return (
     <div className="page-wrap pb-8">
@@ -107,6 +111,12 @@ export default function EmployeeDashboardPage() {
             <div className="text-lg font-bold text-white">{perf.visits}</div>
             <div className="text-[10px] font-bold text-white/50">زيارات</div>
           </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between bg-hdb-green/15 border border-hdb-green/30 rounded-xl px-4 py-2.5">
+          <span className="flex items-center gap-2 text-sm font-bold text-white">
+            <Users className="w-4 h-4 text-hdb-green" /> عملاء تم خدمتهم اليوم
+          </span>
+          <span className="text-xl font-bold text-hdb-green">{servedToday.toLocaleString('ar-EG')}</span>
         </div>
       </div>
 

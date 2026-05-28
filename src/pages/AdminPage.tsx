@@ -6,7 +6,7 @@ import {
   Trophy, Building2, TrendingUp, FileText, PieChart, Landmark, CreditCard, ShieldAlert
 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { calcEmployeePerformance, calcBranchTotals } from '../lib/calculations'
+import { calcEmployeePerformance, calcBranchTotals, todayISO } from '../lib/calculations'
 import { getAdminAnalysis, getTipsForEmployee } from '../lib/tips'
 import {
   buildLoanSummaries, buildCardSummaries, buildInsuranceSummaries, countOpenPipeline
@@ -121,6 +121,18 @@ export default function AdminPage() {
   const cardPendingCount = countOpenPipeline(state.pipeline, 'card')
   const insuranceAlertCount = insuranceSummaries.filter(s => s.alert).length
 
+  const today = todayISO()
+  const servedByEmp = active
+    .map(emp => ({
+      id: emp.id,
+      name: emp.name,
+      count: state.entries
+        .filter(e => e.employeeId === emp.id && e.date === today)
+        .reduce((s, e) => s + (e.customersServed ?? 0), 0)
+    }))
+    .sort((a, b) => b.count - a.count)
+  const totalServedToday = servedByEmp.reduce((s, e) => s + e.count, 0)
+
   const tabsWithBadges = TABS.map(t => ({
     ...t,
     badge:
@@ -222,6 +234,25 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="hdb-card p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="font-bold text-hdb-gray flex items-center gap-2">
+                  <Users className="w-4 h-4" /> العملاء الذين تم خدمتهم اليوم
+                </h4>
+                <span className="text-2xl font-bold text-hdb-green">{totalServedToday.toLocaleString('ar-EG')}</span>
+              </div>
+              {servedByEmp.filter(e => e.count > 0).length === 0 ? (
+                <p className="text-sm font-bold text-gray-400 text-center py-2">لم يتم تسجيل عملاء اليوم بعد</p>
+              ) : (
+                servedByEmp.filter(e => e.count > 0).map(e => (
+                  <div key={e.id} className="flex justify-between py-2 border-b border-gray-50 text-sm font-bold">
+                    <span className="text-hdb-gray">{e.name}</span>
+                    <span className="text-hdb-green">{e.count.toLocaleString('ar-EG')}</span>
+                  </div>
+                ))
+              )}
             </div>
 
             <ComparisonChart data={perfs.map(p => ({ name: p.employeeName, pct: p.totalPct }))} />

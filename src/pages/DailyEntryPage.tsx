@@ -54,6 +54,7 @@ export default function DailyEntryPage() {
         cardExtra: { ...existing.cardExtra },
         visits: existing.visits,
         calls: existing.calls,
+        customersServed: existing.customersServed ?? 0,
         notes: existing.notes
       })
     } else {
@@ -198,6 +199,8 @@ export default function DailyEntryPage() {
           <NumInput label="📞 مكالمات" value={form.calls}
             onChange={v => setForm(f => ({ ...f, calls: v }))} />
         </div>
+        <NumInput label="👥 عدد العملاء الذين تم خدمتهم اليوم" value={form.customersServed}
+          onChange={v => setForm(f => ({ ...f, customersServed: v }))} />
       </div>
 
       <div>

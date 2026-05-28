@@ -103,6 +103,8 @@ export interface DailyEntry {
   cardExtra: CardExtra
   visits: number
   calls: number
+  /** عدد العملاء الذين تم خدمتهم في هذا اليوم */
+  customersServed: number
   notes: string
   createdAt: string
 }
@@ -253,6 +255,7 @@ export function emptyDailyEntry(employeeId: string, date: string): Omit<DailyEnt
     cardExtra: emptyCardExtra(),
     visits: 0,
     calls: 0,
+    customersServed: 0,
     notes: ''
   }
 }
