@@ -1,0 +1,450 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-hdb-green text-hdb-gray font-sans antialiased;
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #7A9528 0%, #6D9228 45%, #5A7A22 100%);
+  background-attachment: fixed;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+@layer components {
+  .hdb-card {
+    @apply bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden;
+  }
+
+  .hdb-card-premium {
+    @apply bg-white rounded-2xl shadow-lg border-2 border-hdb-green/20 overflow-hidden
+           hover:shadow-xl hover:border-hdb-green/40 transition-all duration-300;
+  }
+
+  .hdb-input {
+    @apply w-full rounded-xl border-2 border-hdb-green/30 bg-white px-4 py-3
+           text-base font-bold text-hdb-gray placeholder:text-gray-400
+           focus:border-hdb-green focus:ring-2 focus:ring-hdb-green/20 outline-none
+           shadow-inner;
+  }
+
+  .hdb-input-sm {
+    @apply hdb-input py-2 px-3 text-base font-bold;
+  }
+
+  .hdb-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3
+           text-base font-bold transition-all active:scale-95 disabled:opacity-50;
+  }
+
+  .hdb-btn-primary {
+    @apply hdb-btn bg-hdb-green text-white shadow-md;
+  }
+  .hdb-btn-primary:hover {
+    background-color: #8BAB2F;
+  }
+
+  .hdb-btn-secondary {
+    @apply hdb-btn bg-hdb-gray text-white hover:bg-hdb-gray-light;
+  }
+
+  .hdb-btn-outline {
+    @apply hdb-btn border-2 border-hdb-green text-hdb-green bg-white hover:bg-hdb-green/5;
+  }
+
+  .hdb-tab {
+    @apply px-4 py-2 rounded-lg text-base font-bold transition-all whitespace-nowrap;
+  }
+
+  .hdb-tab-active {
+    @apply hdb-tab bg-hdb-green text-white shadow;
+  }
+
+  .hdb-tab-inactive {
+    @apply hdb-tab bg-white/90 text-hdb-gray border border-white/50 hover:border-white shadow-sm;
+  }
+
+  .hdb-badge-exceeds {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold
+           bg-green-100 text-green-800 border border-green-300;
+  }
+
+  .hdb-badge-meets {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold
+           bg-blue-100 text-blue-800 border border-blue-300;
+  }
+
+  .hdb-badge-develop {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold
+           bg-amber-100 text-amber-800 border border-amber-300;
+  }
+
+  .hdb-badge-late {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-bold
+           bg-red-100 text-red-800 border border-red-300 animate-pulse;
+  }
+
+  .hdb-section-title {
+    @apply text-lg font-bold text-hdb-gray flex items-center gap-2;
+  }
+
+  .hdb-section-title-light {
+    @apply text-lg font-bold text-white flex items-center gap-2 drop-shadow-sm;
+  }
+
+  .hdb-label {
+    @apply block text-base font-bold text-hdb-gray mb-1.5;
+  }
+
+  .hdb-progress {
+    @apply h-3 rounded-full bg-gray-200 overflow-hidden;
+  }
+
+  .hdb-progress-bar {
+    @apply h-full rounded-full transition-all duration-500;
+  }
+
+  /* ── Landing ── */
+  .landing-screen {
+    @apply relative min-h-dvh overflow-hidden;
+  }
+  .landing-bg {
+    @apply absolute inset-0;
+    background: linear-gradient(165deg, #8BAB2F 0%, #6D9228 40%, #5A7A22 100%);
+  }
+  .landing-bg::after {
+    content: '';
+    @apply absolute inset-0 opacity-30;
+    background: radial-gradient(circle at 70% 80%, rgba(255,255,255,0.25) 0%, transparent 55%);
+  }
+  .landing-logo-wrap {
+    @apply w-32 h-32 rounded-3xl bg-white flex items-center justify-center shadow-2xl p-4;
+  }
+  .landing-logo {
+    @apply w-full h-full object-contain;
+  }
+  .landing-credit {
+    @apply text-white/90 text-sm font-bold py-2 px-4 rounded-xl
+           bg-black/15 border border-white/20 backdrop-blur-sm;
+  }
+  .install-hero-card {
+    @apply bg-white rounded-2xl p-5 shadow-2xl border-2 border-hdb-green/30;
+  }
+  .install-hero-btn {
+    @apply flex items-center justify-center gap-3 py-4 rounded-2xl
+           bg-hdb-green text-white text-lg font-bold shadow-lg
+           active:scale-[0.98] transition-transform;
+  }
+  .entry-card {
+    @apply w-full flex items-center gap-4 p-5 rounded-2xl bg-white shadow-xl
+           border-2 border-transparent transition-all active:scale-[0.98] cursor-pointer;
+  }
+  .entry-card-employee:hover, .entry-card-employee:active {
+    @apply border-hdb-green shadow-green-100;
+  }
+  .entry-card-admin:hover, .entry-card-admin:active {
+    @apply border-hdb-gray shadow-gray-200;
+  }
+  .entry-icon-wrap {
+    @apply w-16 h-16 rounded-2xl flex items-center justify-center shrink-0;
+  }
+  .entry-icon-employee {
+    @apply bg-hdb-green/10 text-hdb-green;
+  }
+  .entry-icon-admin {
+    @apply bg-hdb-gray/10 text-hdb-gray;
+  }
+
+  /* ── Back button ── */
+  .back-btn {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-base
+           bg-white border-2 border-gray-200 text-hdb-gray shadow-sm
+           hover:border-hdb-green hover:text-hdb-green transition-all mb-4 cursor-pointer;
+  }
+  .back-btn-dark {
+    @apply bg-white/25 border-white/40 text-white hover:bg-white/35 hover:border-white/60;
+  }
+
+  /* ── Page wrap ── */
+  .page-wrap {
+    @apply pb-4;
+  }
+
+  /* ── Employee pick ── */
+  .employee-pick-card {
+    @apply flex flex-col items-center p-5 rounded-2xl bg-white border-2 border-gray-100
+           shadow-md hover:border-hdb-green hover:shadow-lg transition-all active:scale-[0.97] cursor-pointer;
+  }
+
+  /* ── Employee hero ── */
+  .employee-hero {
+    @apply rounded-2xl p-5 mb-2;
+    background: linear-gradient(135deg, #6D9228 0%, #4A6620 100%);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .hero-stat {
+    @apply bg-white/10 rounded-xl p-2 text-center backdrop-blur-sm;
+  }
+
+  /* ── Quick actions ── */
+  .quick-action {
+    @apply flex flex-col items-center gap-1.5 p-4 rounded-2xl bg-white shadow-lg border border-gray-100
+           no-underline text-hdb-gray font-bold text-xs hover:border-hdb-green/40 transition-all active:scale-95;
+  }
+
+  /* ── Product mini cards ── */
+  .product-mini-card {
+    @apply bg-white rounded-2xl p-4 border border-gray-100 shadow-sm;
+  }
+
+  /* ── Insight cards ── */
+  .insight-card {
+    @apply rounded-2xl p-4 border-2;
+  }
+  .insight-green {
+    @apply bg-green-50 border-green-200;
+  }
+  .insight-amber {
+    @apply bg-amber-50 border-amber-200;
+  }
+  .encourage-banner {
+    @apply rounded-2xl p-4 bg-gradient-to-l from-blue-500 to-blue-600 text-white font-bold text-base text-center shadow-lg;
+  }
+  .tip-row {
+    @apply flex gap-3 items-start rounded-xl p-3;
+    background-color: rgba(197, 216, 138, 0.45);
+  }
+  .target-row {
+    @apply flex justify-between py-2.5 border-b border-gray-100 last:border-0;
+  }
+
+  /* ── Admin ── */
+  .admin-login-screen {
+    @apply relative min-h-dvh;
+  }
+  .admin-login-bg {
+    @apply absolute inset-0;
+    background: linear-gradient(165deg, #8BAB2F 0%, #6D9228 45%, #5A7A22 100%);
+  }
+  .admin-login-card {
+    @apply w-full max-w-sm bg-white rounded-3xl p-8 shadow-2xl;
+  }
+  .admin-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 w-full rounded-xl font-bold text-base
+           text-white shadow-lg transition-all active:scale-95 cursor-pointer;
+    background: linear-gradient(135deg, #A4C639 0%, #6D9228 100%);
+  }
+  .admin-shell {
+    @apply min-h-dvh;
+    background: linear-gradient(180deg, #7A9528 0%, #5A7A22 100%);
+    background-attachment: fixed;
+  }
+  .admin-header {
+    @apply px-5 pt-5 pb-6;
+    background: linear-gradient(160deg, #6D9228 0%, #4A6620 100%);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .admin-kpi {
+    @apply bg-white/10 rounded-xl p-3 text-center backdrop-blur-sm;
+  }
+  .page-logo-bar {
+    @apply rounded-xl bg-white/95 backdrop-blur-sm border border-white/40 shadow-sm;
+  }
+  .page-logo-on-green {
+    @apply bg-white rounded-lg px-2 py-1 shadow-sm;
+  }
+  .page-logo-img {
+    max-height: 2.75rem;
+  }
+
+  /* سجل الإدخالات */
+  .entries-month-block {
+    @apply hdb-card overflow-hidden;
+  }
+  .entries-month-header {
+    @apply w-full flex items-center justify-between p-4 text-right cursor-pointer
+           hover:bg-gray-50 transition-colors border-0 bg-transparent;
+  }
+  .entries-table-wrap {
+    @apply overflow-x-auto border-t border-gray-100;
+  }
+  .entries-table {
+    @apply w-full text-xs font-bold min-w-[520px];
+    border-collapse: collapse;
+  }
+  .entries-table th {
+    @apply bg-gray-50 text-gray-500 px-2 py-2 text-center whitespace-nowrap;
+  }
+  .entries-table td {
+    @apply px-2 py-2.5 text-center text-hdb-gray border-t border-gray-50;
+  }
+  .entries-date-cell {
+    @apply text-right !important;
+    min-width: 5.5rem;
+  }
+  .entries-row-today {
+    @apply bg-green-50;
+  }
+  .entries-row-empty {
+    @apply bg-amber-50/80;
+  }
+  .entries-badge-today {
+    @apply inline-block mt-1 text-[9px] bg-hdb-green text-white px-1.5 py-0.5 rounded-full;
+  }
+  .entries-foot td {
+    @apply bg-hdb-gray/5 text-hdb-gray font-bold;
+  }
+
+  /* تثبيت التطبيق */
+  .install-banner {
+    @apply bg-white rounded-2xl p-4 shadow-lg border-2 border-hdb-green/30;
+  }
+  .install-banner-icon {
+    @apply w-10 h-10 rounded-xl bg-hdb-green/15 flex items-center justify-center text-hdb-green shrink-0;
+  }
+  .install-banner-btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-hdb-green text-white
+           font-bold text-sm shadow-md active:scale-95 transition-transform;
+  }
+
+  .cloud-loading {
+    @apply min-h-dvh flex items-center justify-center p-6;
+    background: linear-gradient(180deg, #7A9528 0%, #5A7A22 100%);
+  }
+  .cloud-loading-card {
+    @apply bg-white rounded-2xl p-8 text-center shadow-xl;
+  }
+  .cloud-loading-spinner {
+    @apply w-10 h-10 border-4 border-hdb-green/30 border-t-hdb-green rounded-full animate-spin mx-auto mb-4;
+  }
+  .cloud-status {
+    @apply flex items-center gap-2 rounded-xl px-3 py-2 border-2;
+  }
+  .cloud-status-ok {
+    @apply bg-green-50 border-green-200 text-green-800;
+  }
+  .cloud-status-warn {
+    @apply bg-amber-50 border-amber-200 text-amber-900;
+  }
+  .cloud-status-err {
+    @apply bg-red-50 border-red-200 text-red-800;
+  }
+  .cloud-status-wait {
+    @apply bg-blue-50 border-blue-200 text-blue-800;
+  }
+
+  .admin-body {
+    @apply px-4 py-4 pb-8 max-w-lg mx-auto;
+  }
+  .admin-tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .admin-tab {
+    @apply flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-bold
+           bg-white border border-gray-200 text-gray-600 transition-all cursor-pointer min-w-0;
+  }
+  .admin-tab-active {
+    @apply bg-hdb-gray text-white border-hdb-gray shadow-md;
+  }
+  .admin-tab-badge {
+    @apply bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center;
+  }
+  .admin-card-dark {
+    @apply rounded-2xl p-5;
+    background: linear-gradient(135deg, #6D9228 0%, #4A6620 100%);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .admin-podium {
+    @apply rounded-2xl p-4 border-2;
+  }
+  .admin-podium-gold {
+    @apply bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200;
+  }
+  .admin-podium-red {
+    @apply bg-gradient-to-br from-red-50 to-orange-50 border-red-200;
+  }
+  .admin-emp-card {
+    @apply flex flex-col items-center p-4 rounded-2xl bg-white border border-gray-100
+           shadow-sm hover:border-hdb-green hover:shadow-md transition-all cursor-pointer;
+  }
+  .admin-approval-card {
+    @apply bg-white rounded-2xl p-4 border-2 border-hdb-green/20 shadow-md;
+  }
+
+  /* ── Achievement ── */
+  .achievement-card {
+    @apply flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-l from-amber-50 to-white
+           border-2 border-amber-200 shadow-sm;
+  }
+
+  /* ── Employee dash tabs ── */
+  .dash-tab {
+    @apply inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold
+           whitespace-nowrap bg-white border-2 border-gray-100 text-gray-600
+           transition-all cursor-pointer shrink-0;
+  }
+  .dash-tab-active {
+    @apply bg-hdb-green text-white border-hdb-green shadow-md;
+  }
+}
+
+/* Date picker fix — visible on white AND dark backgrounds */
+input[type="date"],
+input[type="datetime-local"] {
+  color-scheme: light;
+  color: #58595B !important;
+  background-color: #ffffff !important;
+  font-weight: 700;
+  font-size: 16px;
+  min-height: 48px;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.4) sepia(1) saturate(5) hue-rotate(60deg);
+  cursor: pointer;
+  opacity: 1;
+  width: 24px;
+  height: 24px;
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="date"]::-webkit-datetime-edit-text,
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-year-field {
+  color: #58595B !important;
+  font-weight: 700;
+}
+
+select {
+  color: #58595B;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-hdb-green/40 rounded-full;
+}
